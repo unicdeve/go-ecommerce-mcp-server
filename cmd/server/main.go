@@ -1,7 +1,48 @@
 package main
 
-import "fmt"
+import (
+	"os"
+
+	"github.com/sirupsen/logrus"
+	configs "github.com/unicdev/mcp-server-shop/config"
+	"github.com/unicdev/mcp-server-shop/internal/mcp"
+)
 
 func main() {
-	fmt.Println("Hello, World!")
+	logger := logrus.New()
+	logger.SetOutput(os.Stderr) // Use stderr for logs (stdout is for JSON-RPC)
+	logger.SetFormatter(&logrus.JSONFormatter{})
+
+	config, err := configs.Load()
+	if err != nil {
+		logger.WithError(err).Fatal("Failed to load configuration")
+	}
+
+	level, err := logrus.ParseLevel(config.LogLevel)
+	if err != nil {
+		logger.WithError(err).Warn("Invalid log level, using info")
+		level = logrus.InfoLevel
+	}
+
+	logger.SetLevel(level)
+
+	logger.WithFields(logrus.Fields{
+		"api_url":               config.APIURL,
+		"log_level":             config.LogLevel,
+		"auth_token_configured": config.AuthToken != "",
+	}).Info("Starting MCP E-commerce Server")
+
+	//restClient := client.NewRestClient(config.APIURL, config.AuthToken, logger)
+
+	toolRegistry := mcp.NewRegistry(logger)
+
+	logger.WithField("tool_count", len(toolRegistry.ListTools())).Info("Registered tools")
+
+	mcpServer := mcp.NewServer(toolRegistry, logger)
+
+	logger.Info("Starting server on stdio transport")
+
+	if err := mcpServer.Start(); err != nil {
+		logger.WithError(err).Fatal("Server error")
+	}
 }

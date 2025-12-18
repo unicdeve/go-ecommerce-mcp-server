@@ -5,7 +5,9 @@ import (
 
 	"github.com/sirupsen/logrus"
 	configs "github.com/unicdev/mcp-server-shop/config"
+	"github.com/unicdev/mcp-server-shop/internal/client"
 	"github.com/unicdev/mcp-server-shop/internal/mcp"
+	"github.com/unicdev/mcp-server-shop/internal/tools/products"
 )
 
 func main() {
@@ -32,9 +34,11 @@ func main() {
 		"auth_token_configured": config.AuthToken != "",
 	}).Info("Starting MCP E-commerce Server")
 
-	//restClient := client.NewRestClient(config.APIURL, config.AuthToken, logger)
+	restClient := client.NewRestClient(config.APIURL, config.AuthToken, logger)
 
 	toolRegistry := mcp.NewRegistry(logger)
+
+	products.NewProductToolset(toolRegistry, restClient, logger)
 
 	logger.WithField("tool_count", len(toolRegistry.ListTools())).Info("Registered tools")
 

@@ -7,6 +7,7 @@ import (
 	configs "github.com/unicdev/mcp-server-shop/config"
 	"github.com/unicdev/mcp-server-shop/internal/client"
 	"github.com/unicdev/mcp-server-shop/internal/mcp"
+	"github.com/unicdev/mcp-server-shop/internal/tools/cart"
 	"github.com/unicdev/mcp-server-shop/internal/tools/products"
 )
 
@@ -39,6 +40,7 @@ func main() {
 	toolRegistry := mcp.NewRegistry(logger)
 
 	products.NewProductToolset(toolRegistry, restClient, logger)
+	cart.NewCartToolset(toolRegistry, restClient, logger)
 
 	logger.WithField("tool_count", len(toolRegistry.ListTools())).Info("Registered tools")
 

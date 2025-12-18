@@ -46,3 +46,20 @@ This is an example config for your Claude Desktop `mcpServers` settings:
 The server registers toolsets for products, carts, and orders. They are surfaced
 over MCP streams so AI clients can browse products, manage carts, and review
 orders through the underlying REST API.
+
+## Development with MCP Inspector
+
+Build the server binary:
+
+```sh
+go build -o mcp-server ./cmd/server
+```
+
+Run the server with MCP Inspector:
+
+```sh
+ npx @modelcontextprotocol/inspector
+```
+
+Open the MCP Inspector UI at http://localhost:3000 and add the full path to the
+`mcp-server` binary to connect to it.
